@@ -43,7 +43,7 @@
   // Legend Lore's transport works from anywhere, so it is registered
   // global; on the sheet it is its own block, apart from the window's keys.
   const TRANSPORT = new Set([
-    'collections.slot', 'collections.slotMix', 'collections.new',
+    'collections.slot', 'collections.slotMix',
     'sync.run', 'sync.commit', 'search.focus', 'filter.toggle',
     'scope.bypass',
   ]);

@@ -116,6 +116,11 @@
     el?.focus();
   }
 
+  /** Where a row sits, for a menu opened from the keyboard. */
+  export function rowRect(index: number): DOMRect | null {
+    return rowEls[index]?.getBoundingClientRect() ?? null;
+  }
+
   // Weak-tier presentation (issues #306/#310): weak rows are dimmed in
   // place, and an all-weak list gets an explicit callout so a scoped miss
   // doesn't masquerade as a confident answer.

@@ -70,12 +70,14 @@ Do this pass only after passes 1–4 have shipped and been used.
 - One shared `.prose` block (M).
 - The `.key-well` recipe in app.css, the hover on the folder and source keys, and the '+' keys (S each).
 
-### Held: decide after pass 3
+### Held, then dropped (2026-12-09)
 
-These are two M additions to the prep flow. Run each through a "does it earn its surface" check once #5 and #6 are in use, since keyboard Send to Command may make one or both unnecessary:
+Two M additions to the prep flow were held until pass 3 shipped:
 
 - A sent hit joins the armed beat.
 - Drag a search hit onto a track, beat or the Shelf.
+
+Both were dropped after pass 3, since ⇧F10 → Send to Command now works from the keyboard.
 
 ### Release
 

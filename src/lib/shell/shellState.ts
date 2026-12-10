@@ -54,6 +54,15 @@ export function openSettings(tab: 'general' | 'help' = 'general'): Promise<void>
   return emit(OPEN_SETTINGS_EVENT, tab);
 }
 
+/** ⌘K from a window Legend Lore isn't in: Rust brings Legend Lore forward,
+ *  in its own window or the rack, and tells it to put the caret in the
+ *  search bar (panels.rs focus_search). */
+export const FOCUS_SEARCH_EVENT = 'shell://focus-search';
+
+export function focusSearch(): Promise<void> {
+  return invoke('focus_search');
+}
+
 /** Asks this window's host to bring a tool forward in the rack, as Rust's
  *  show_panel does from the File menu: a chord that changes what a tool
  *  shows calls this before acting, so the change is seen. The main

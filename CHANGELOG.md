@@ -40,9 +40,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - **The previous run's logs stay.** `sidecar.prev.log` and `llama-server.prev.log` keep the log from before a relaunch or an embedder restart, so a report can include the failure
 - **A search starts a stopped embedder again.** Search results show "Searching…" while it starts, and the copy no longer tells users to quit first
 - **The Sidecar failure note can be closed** and points to Help → Troubleshooting; the splash says when another copy of the app has the library open
+- **`⇧F10` opens a search result's menu**, so Send to Command works from the keyboard
+- **A result sent to Command is named after its own section.** The sections above it go into the source line under the note; notes sent before keep their names
+- **`⌘K` reaches Legend Lore from a window that Legend Lore is not in** and puts the caret in its search bar
 
 ### Fixed
 
+- **`⌘S` in another tool's field does not start a sync,** and `⌘N` outside Legend Lore does not start a new collection
 - **The [sync] prompt no longer counts books on a drive that is not connected.** Sync could not act on them, so the prompt did not go away
 - **Only the app and its MCP server get an answer from the app's local service.** Other programs and web pages on the same computer get a refusal; an AI agent that is already connected continues to work
 - **A system proxy does not receive the app's data.** Search text, note text and book text stay on the computer when the computer uses a proxy

@@ -32,6 +32,12 @@ describe('sentNote', () => {
     });
   });
 
+  it('names a nested section after its own heading and cites the sections above it', () => {
+    const note = sentNote(hit({ section_heading: 'Chapter 5 > **Bestiary** > Dragons > Fire Drake' }));
+    expect(note.name).toBe('Fire Drake');
+    expect(note.cite).toBe('Dragonbane Monsters › Chapter 5 › Bestiary › Dragons, pp.40–41');
+  });
+
   it('falls back to the book for a section without a heading or pages', () => {
     const note = sentNote(hit({ section_heading: '', page_start: 0, page_end: 0, page_label_start: '', page_label_end: '' }));
     expect(note.name).toBe('Dragonbane Monsters');

@@ -20,7 +20,7 @@
   import LibraryStatus from './LibraryStatus.svelte';
   import { hoist } from '../shell/hoist';
   import { machinery } from '../shell/machinery';
-  import { OPEN_SETTINGS_EVENT, showPanel } from '../shell/shellState';
+  import { FOCUS_SEARCH_EVENT, OPEN_SETTINGS_EVENT, showPanel } from '../shell/shellState';
   import SettingsModal from '../shell/SettingsModal.svelte';
   import DocumentStatsModal from './DocumentStatsModal.svelte';
   import { confirmPrompt } from '../shell/confirmStore';
@@ -728,6 +728,7 @@
 
   let unlistenSidecarFailed: (() => void) | null = null;
   let unlistenOpenSettings: (() => void) | null = null;
+  let unlistenFocusSearch: (() => void) | null = null;
   // Set when the startup load surfaces a missing-folder toast; cleared
   // by loadFiles when a subsequent load succeeds — typically when the
   // user picks a new folder.
@@ -757,6 +758,11 @@
     );
     // Settings is the app's, and this panel hosts its modal: any status bar
     // asks for it, in whichever window this panel lives (shellState.ts).
+    // ⌘K from another window (keys.ts hostKeys): Rust has brought this
+    // panel forward; the caret goes where this window's ⌘K puts it.
+    unlistenFocusSearch = await listen(FOCUS_SEARCH_EVENT, () => {
+      void surface().then(() => headerComponent?.focusAndSelect());
+    });
     unlistenOpenSettings = await listen<'general' | 'help'>(OPEN_SETTINGS_EVENT, (event) => {
       settingsInitialTab = event.payload;
       showSettings = true;
@@ -994,6 +1000,7 @@
     if (autoSyncInterval) clearInterval(autoSyncInterval);
     if (unlistenSidecarFailed) unlistenSidecarFailed();
     if (unlistenOpenSettings) unlistenOpenSettings();
+    unlistenFocusSearch?.();
     unbindKeys();
     unbindToolKeys();
   });
@@ -2339,8 +2346,11 @@
     // Cmd/Ctrl+S: commit selected files to the index — the real sync work
     // (same handler the "Sync" banner button calls). Standalone chord
     // because this is the headline action of the app. Not from the note
-    // editor, where ⌘S is the hand's reflex to save what it's writing.
-    if (meta && !event.shiftKey && !event.altKey && lk === 's' && !ctx.editor) {
+    // editor, where ⌘S is the hand's reflex to save what it's writing, nor
+    // from a field in another tool (a Foresight cell, a jot, Augury's
+    // formula): the same reflex would start a sync mid-session.
+    if (meta && !event.shiftKey && !event.altKey && lk === 's' && !ctx.editor
+        && !(ctx.typing && $focusPath.tool !== 'legend-lore')) {
       if (selectedFolder && !isSyncing) handleSync();
       return true;
     }
@@ -2358,8 +2368,11 @@
     }
 
     // Cmd/Ctrl+N: start a new collection. Auto-opens the sidebar if it's
-    // closed so the draft row is visible immediately.
-    if (meta && !event.shiftKey && !event.altKey && lk === 'n' && selectedFolder && !ctx.typing) {
+    // closed so the draft row is visible immediately. Legend Lore's only,
+    // as ⌘N in Command's Prep is a new note: from Command's Play or another
+    // tool it would pull Legend Lore forward with a field nobody asked for.
+    if (meta && !event.shiftKey && !event.altKey && lk === 'n' && selectedFolder && !ctx.typing
+        && $focusPath.tool === 'legend-lore') {
       void surface().then(async () => {
         if (!collectionsPanelOpen) await togglePanel();
         inlineCreateCollection();
@@ -2623,6 +2636,15 @@
     } else if (event.key === 'Enter' && inList) {
       const sel = searchResults[selectedResultIndex];
       if (sel) handleOpenResult(sel.source, sel.filename, sel.page_start);
+    } else if (inList && (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10'))) {
+      // ⇧F10 / Menu: the hit's row menu, placed as the tree's is, so
+      // Send to Command needs no mouse.
+      const sel = searchResults[selectedResultIndex];
+      if (sel) {
+        const rect = searchResultsComponent?.rowRect(selectedResultIndex);
+        const synthetic = { clientX: rect ? rect.left + 24 : 100, clientY: rect ? rect.bottom : 100 } as MouseEvent;
+        handleResultContextMenu(synthetic, sel);
+      }
     } else if (meta && !event.shiftKey && !event.altKey && lk === 'o') {
       // ⌘O opens the selection from anywhere in the search view — the
       // input included — matching the browse views' "open the focused

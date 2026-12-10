@@ -728,6 +728,7 @@ pub fn run() {
             panels::get_popped_panels,
             panels::pop_out_panel,
             panels::dock_panel,
+            panels::focus_search,
             command::command_get_settings,
             command::command_choose_root,
             command::command_add_place,

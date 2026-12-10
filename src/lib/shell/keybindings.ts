@@ -144,7 +144,7 @@ export const KEYBINDINGS: KeybindingEntry[] = [
   { id: 'collections.archive',   keys: { mac: 'A',    other: 'A' },             label: m.keys_archive_or_restore_collection, scope: 'collections' },
   { id: 'collections.delete',    keys: { mac: '⌘⌫',   other: 'Del' },           label: m.keys_delete_collection, scope: 'collections' },
   { id: 'collections.release',   keys: { mac: 'Esc',  other: 'Esc' },           label: m.keys_release_list, scope: 'collections' },
-  { id: 'collections.new',       keys: { mac: '⌘N',   other: 'Ctrl+N' },        label: m.keys_create_collection_ready_to_name, scope: 'global' },
+  { id: 'collections.new',       keys: { mac: '⌘N',   other: 'Ctrl+N' },        label: m.keys_create_collection_ready_to_name, scope: 'tool' },
 
   // Filters panel (while the pane holds focus)
   { id: 'filterPanel.next',      keys: { mac: '↓ / J', other: '↓ / J' },        label: m.keys_move_down_row, scope: 'filterPanel' },
@@ -260,6 +260,7 @@ export const KEYBINDINGS: KeybindingEntry[] = [
   { id: 'results.toggleSelect',  keys: { mac: 'X',    other: 'X' },             label: m.keys_tick_row_checkbox, scope: 'searchResults', switch: true },
   { id: 'results.info',          keys: { mac: '⌘I',   other: 'Ctrl+I' },        label: m.keys_show_file_info, scope: 'searchResults' },
   { id: 'results.exit',          keys: { mac: 'Esc',  other: 'Esc' },           label: m.keys_leave_search, scope: 'searchResults' },
+  { id: 'results.contextMenu',   keys: { mac: '⇧F10', other: 'Shift+F10 / Menu' }, label: m.keys_open_row_menu, scope: 'searchResults' },
 
   // Modal — excluded from the cheat sheet by KeyboardHelpOverlay's
   // SCOPE_ORDER, which must keep omitting 'modal'. Defined anyway so the commit

@@ -12,7 +12,7 @@
   import PanelView from './PanelView.svelte';
   import StatusBar from './StatusBar.svelte';
   import type { PanelId } from './panels';
-  import { openSettings } from './shellState';
+  import { focusSearch, openSettings } from './shellState';
 
   export let id: PanelId;
 
@@ -31,7 +31,16 @@
 
   // The window's keys go through the shell's dispatcher (keys.ts); the
   // host answers for the shortcut sheet and settings.
-  const unbindKeys = bindKeys(hostKeys({ settings: () => showSettings('general'), shortcuts: () => (showHelp = true) }));
+  // and ⌘K, from a tool other than Legend Lore, reaches Legend Lore
+  // wherever it is.
+  function search(): boolean {
+    if (id === 'legend-lore') return false;
+    focusSearch().catch((err) => console.error('Failed to reach Legend Lore:', err));
+    return true;
+  }
+  const unbindKeys = bindKeys(
+    hostKeys({ settings: () => showSettings('general'), shortcuts: () => (showHelp = true), search }),
+  );
   onDestroy(unbindKeys);
 </script>
 

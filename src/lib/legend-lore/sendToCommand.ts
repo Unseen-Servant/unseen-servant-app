@@ -5,6 +5,7 @@
 // note and Command's windows hear of it from the vault watcher.
 
 import { invoke } from '@tauri-apps/api/core';
+import { breadcrumbSegments } from './breadcrumb';
 import { bookTitle, pageCitation, pdfFileUrl } from './pdfUrl';
 import type { SearchResultItem } from './types';
 
@@ -30,16 +31,21 @@ export function targetsFor(targets: SendTargets, kind: 'note' | 'image'): SendTa
   return { ...targets, tracks: targets.tracks.filter((t) => (targets.kinds[t] ?? 'note') === kind) };
 }
 
-/** The note a hit becomes: named after its section, holding the section's
- *  text, with its book and page as the source a card opens. */
+/** The note a hit becomes: named after its own section, the last of its
+ *  heading path, so a [[link]] to it reads as the GM would write it;
+ *  holding the section's text, with its book and page as the source a
+ *  card opens. The sections above it go in the cite, so a leaf as plain
+ *  as *Tactics* keeps its place in the book. */
 export function sentNote(result: SearchResultItem) {
   const title = bookTitle(result.filename);
   const pages = pageCitation(result.page_start, result.page_end, result.page_label_start, result.page_label_end);
+  const path = breadcrumbSegments(result.section_heading).map((s) => s.replace(/\*\*/g, '').trim()).filter(Boolean);
+  const where = [title, ...path.slice(0, -1)].join(' › ');
   return {
-    name: result.section_heading.replace(/\*\*/g, '').trim() || title,
+    name: path.at(-1) ?? title,
     text: result.text,
     source: pdfFileUrl(result.source, result.page_start > 0 ? result.page_start : null),
-    cite: pages ? `${title}, ${pages}` : title,
+    cite: pages ? `${where}, ${pages}` : where,
   };
 }
 

@@ -39,7 +39,7 @@
     type RackView,
     type Side,
   } from './rack';
-  import { dock, onShowPanel, openSettings, popOut, poppedPanels } from './shellState';
+  import { dock, focusSearch, onShowPanel, openSettings, popOut, poppedPanels } from './shellState';
 
   /** The private type a tool's key carries into the rack. */
   const CARRY = 'application/x-unseen-rack-tool';
@@ -209,8 +209,14 @@
     switchTo(Number(digit[1]) - 1);
     return true;
   }
+  // ⌘K with Legend Lore out in its own window; docked, it answers itself.
+  function search(): boolean {
+    if (!popped.has('legend-lore')) return false;
+    report(focusSearch(), 'reach Legend Lore');
+    return true;
+  }
   const unbindKeys = [
-    bindKeys(hostKeys({ settings: () => showSettings('general'), shortcuts: () => (showHelp = true) })),
+    bindKeys(hostKeys({ settings: () => showSettings('general'), shortcuts: () => (showHelp = true), search })),
     bindKeys(rackKeys),
   ];
 

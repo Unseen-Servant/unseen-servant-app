@@ -91,7 +91,13 @@ export function dispatchKey(event: KeyboardEvent): void {
  *  still reaches the sheet, and off fields, where it has to type; ⌘/ from
  *  a field too (the one way there from the search bar), but not from the
  *  editor, where it's CodeMirror's comment. ⌘, opens settings. */
-export function hostKeys(open: { settings: () => void; shortcuts: () => void }): KeyHandler {
+export function hostKeys(open: {
+  settings: () => void;
+  shortcuts: () => void;
+  /** ⌘K, when Legend Lore is in another window; false leaves it to
+   *  Legend Lore's own handler. */
+  search?: () => boolean;
+}): KeyHandler {
   return (event, ctx) => {
     if (event.altKey) return false;
     const meta = event.metaKey || event.ctrlKey;
@@ -106,6 +112,9 @@ export function hostKeys(open: { settings: () => void; shortcuts: () => void }):
     if (meta && !event.shiftKey && event.key === ',') {
       open.settings();
       return true;
+    }
+    if (meta && !event.shiftKey && event.key.toLowerCase() === 'k' && open.search) {
+      return open.search();
     }
     return false;
   };

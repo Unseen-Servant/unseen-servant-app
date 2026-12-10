@@ -21,6 +21,8 @@ use tauri::{
 pub const CHANGED_EVENT: &str = "panels://changed";
 /// To the main window: bring this panel forward in the rack (`show_panel`).
 pub const SHOW_EVENT: &str = "panels://show";
+/// To Legend Lore, wherever it is: put the caret in the search bar.
+pub const FOCUS_SEARCH_EVENT: &str = "shell://focus-search";
 const LABEL_PREFIX: &str = "panel-";
 
 struct PanelSpec {
@@ -263,6 +265,14 @@ pub fn show_panel(app: &AppHandle, id: &str) {
     }
     crate::show_tool_window(app);
     let _ = app.emit_to("main", SHOW_EVENT, id);
+}
+
+/// ⌘K from a window Legend Lore isn't in: bring it to the GM, in its own
+/// window or the rack, and have it put the caret in the search bar.
+#[tauri::command]
+pub fn focus_search(app: AppHandle) -> Result<(), String> {
+    show_panel(&app, "legend-lore");
+    app.emit(FOCUS_SEARCH_EVENT, ()).map_err(|e| e.to_string())
 }
 
 /// Bring forward the window holding this panel and leave the rack's view as
