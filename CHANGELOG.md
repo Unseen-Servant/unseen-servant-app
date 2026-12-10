@@ -27,12 +27,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - **Encounters open from Command** with a drop or _Open in Foresight_, and a double-click on a linked row opens its note in Command
 - **`[[` in the empty row offers the campaign's notes** for a row when a tool is in its own window
 - **Clearing spends the encounter.** The note stays in the campaign
+- **Foresight's selected row takes keys.** `↵` writes in its first cell, `⌘O` opens its linked note, and `⇧⌫` passes the turn back
 
 ### Changed
 
 - **Cards stand over the board.** In Play, a right-click on a card in the card tray or on the board shows it in the middle of the dimmed board, in place of its menu; a click on the board puts it back
 - **Tray cards move by drag.** In Play, a drag along the card tray puts a card in a different place in the live set
 - **Cards answer with the hand tool.** On the board, with the hand tool, a note or image card still plays, opens and stands; a drag still pans and moves nothing
+- **A pad press in Augury puts the caret in the formula.** A typed `+5` goes into the formula and `↵` rolls; `Esc` gives the digit keys back to the rack
+- **`A` in Play spends the session player's beat** when no note or beat is under the pointer
+- **`⌘J` jots from any tool.** A line goes to the session note from Foresight, Augury or Legend Lore, and `⇧⌘J` opens the session note from any tool
 
 ### Fixed
 

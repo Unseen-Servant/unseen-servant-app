@@ -126,6 +126,7 @@
   let loadedId = 'standard';
   let browsedId = 'standard';
   let editing = false;
+  let formulaEl: HTMLInputElement | undefined;
   // While editing: the pad whose field is open, and the word die whose faces
   // are in the readout's well.
   let entry: number | null = null;
@@ -293,6 +294,8 @@
   }
 
   function clear() {
+    // The digits go back to the rack.
+    if (document.activeElement === formulaEl) formulaEl?.blur();
     retire();
     text = '';
     terms = [];
@@ -311,6 +314,17 @@
     browsedId = ids[(ids.indexOf(browsedId) + by + ids.length) % ids.length];
     renaming = false;
     stopEditing();
+  }
+
+  /** A left press on a key hands the keyboard to the formula, so ↵ rolls
+   *  and a typed +5 lands in it rather than on the rack. The key itself
+   *  never takes focus. Edit mode's keys open their own fields. */
+  function keyPress(e: MouseEvent) {
+    if (editing || e.button !== 0 || !(e.target as Element | null)?.closest('button')) return;
+    e.preventDefault();
+    if (!formulaEl || document.activeElement === formulaEl) return;
+    formulaEl.focus({ preventScroll: true });
+    formulaEl.setSelectionRange(text.length, text.length);
   }
 
   function stopEditing() {
@@ -487,6 +501,11 @@
         clear();
         return true;
       }
+      // An empty field gives the digits back to the rack.
+      if (event.key === 'Escape' && event.target === formulaEl) {
+        formulaEl.blur();
+        return true;
+      }
       return false;
     },
     { tool: 'augury' },
@@ -626,8 +645,10 @@
       {/if}
     </div>
 
-    <div class="formula-row">
+    <!-- svelte-ignore a11y_no_static_element_interactions -->
+    <div class="formula-row" on:mousedown={keyPress}>
       <input
+        bind:this={formulaEl}
         class="formula"
         class:refused
         value={text}
@@ -692,7 +713,8 @@
 
     <!-- The tape, raised, stands where the pads are. -->
     {#if !tapeOpen}
-      <div class="pads" class:editing role="group" aria-label={m.augury_pads_label()}>
+      <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+      <div class="pads" class:editing role="group" aria-label={m.augury_pads_label()} on:mousedown={keyPress}>
         {#each set.pads as pad, i (i)}
           <!-- A pigment shows on the pad's edge at rest, and lights its label
                and lamp once loaded, where a plain pad's light parchment. -->

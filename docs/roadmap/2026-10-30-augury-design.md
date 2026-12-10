@@ -117,7 +117,7 @@ Augury is the workstation's dice roller, a fourth tool in the rack beside Legend
 
 - **Enter** rolls and **Esc** clears, from anywhere in Augury while it has the keyboard. With an empty formula, Esc steps down the app's Esc ladder.
 - **Right-click** on a pad takes a die away (§4).
-- **Bare 1–8 stay the rack's.** The field doesn't take the caret when Augury takes the keyboard; click it to type.
+- **Bare 1–8 stay the rack's.** The field doesn't take the caret when Augury takes the keyboard; click it to type. A press on a pad or a formula key does put the caret in the field (2026-12-07), so a typed *+5* lands there and ↵ rolls; ✕ or Esc hands the keyboard back to the rack.
 - **The settings store** keeps `augurySet` (the loaded set) and `augurySets` (the custom sets), per machine.
 
 ## 10. Order of work

@@ -100,6 +100,16 @@
       if (beat) toggle(beat);
       return true;
     }
+    // A spends the focused beat, else the live one, as P plays it: the
+    // scene ends, A, then ⇧Space. Command's own A came first and took a
+    // note or beat under the pointer.
+    if (lk === 'a') {
+      if (e.repeat) return true;
+      const beat = beats.find((b) => b.path === (focused ?? liveBeat));
+      if (!beat) return false;
+      onSpent(beat, !beat.spent);
+      return true;
+    }
     // ↵ opens the focused beat in the inspector, as the tree's ↵ opens.
     if (e.key === 'Enter' && focused) {
       const beat = beats.find((b) => b.path === focused);

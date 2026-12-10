@@ -19,7 +19,7 @@
   import { materializeKey } from '../shell/paneFocus';
   import { bindKeys, type KeyContext } from '../shell/keys';
   import { chordHint } from '../shell/keybindings';
-  import { appContext, setCampaign, setSession } from '../shell/shellState';
+  import { appContext, setCampaign, setSession, showPanel } from '../shell/shellState';
   import { hoist } from '../shell/hoist';
   import { parseEnum } from '../shell/storeParsers';
   import { m } from '../paraglide/messages';
@@ -402,18 +402,6 @@
     }
     const mod = e.metaKey || e.ctrlKey;
     const key = e.key.toLowerCase();
-    // ⇧⌘J: the session note in the inspector, from anywhere: the jot bar
-    // writes to it. ⌘J: the jot bar itself, in Play, from the editor too,
-    // but not from a name being typed.
-    if (mod && !e.altKey && key === 'j' && session) {
-      if (e.shiftKey) {
-        openPath(session.path);
-        return true;
-      }
-      if (mode !== 'play' || target?.closest('input, textarea')) return false;
-      play?.focusJot();
-      return true;
-    }
     // Esc in the note editor hands the keys back to the lists, the note
     // kept open, as Esc leaves Legend Lore's search bar for its rows. Not
     // when the editor took it for itself (a selection simplified).
@@ -553,6 +541,26 @@
   }
   const unbindKeys = bindKeys(toolKeys, { tool: 'command' });
 
+  // ⇧⌘J: the session note in the inspector. ⌘J: the jot bar itself, in
+  // Play, from the editor too, but not from a name or a cell being typed.
+  // Both from whichever tool has the keyboard, as Legend Lore's ⌘K: a line
+  // heard mid-fight in Foresight goes down without a trip to Command.
+  // Command comes forward first, so the jot is seen.
+  function jotKeys(e: KeyboardEvent): boolean {
+    if (!(e.metaKey || e.ctrlKey) || e.altKey || e.key.toLowerCase() !== 'j' || !session) return false;
+    const path = session.path;
+    if (e.shiftKey) {
+      showPanel('command');
+      void tick().then(() => openPath(path));
+      return true;
+    }
+    if (mode !== 'play' || (e.target as HTMLElement | null)?.closest('input, textarea')) return false;
+    showPanel('command');
+    void tick().then(() => play?.focusJot());
+    return true;
+  }
+  const unbindJotKeys = bindKeys(jotKeys);
+
   onMount(() => {
     unlisten = onVaultChange(onVault);
     unlistenLive = onLiveChange(applyLive);
@@ -568,6 +576,7 @@
 
   onDestroy(() => {
     unbindKeys();
+    unbindJotKeys();
     if (refreshTimer) clearTimeout(refreshTimer);
     void unlisten?.then((stop) => stop());
     void unlistenLive?.then((stop) => stop());

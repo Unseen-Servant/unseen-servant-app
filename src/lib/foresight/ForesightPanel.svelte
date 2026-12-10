@@ -663,7 +663,7 @@
       x: e.clientX,
       y: e.clientY,
       items: [
-        ...(row.link ? [action(m.foresight_open_note(), () => void openLinked(row))] : []),
+        ...(row.link ? [keyed(m.foresight_open_note(), 'foresight.open', () => void openLinked(row))] : []),
         keyed(m.foresight_rename(), 'foresight.rename', () => (renamingRow = row.name)),
         keyed(m.foresight_duplicate(), 'foresight.duplicate', () => duplicate(row.name)),
         action(m.foresight_remove(), () => remove(row.name), true),
@@ -831,9 +831,20 @@
         duplicate(selected);
         return true;
       }
+      if (eventMatchKey(event) === 'meta+o') {
+        const row = rows.find((r) => r.name === selected);
+        if (!row?.link) return false;
+        void openLinked(row);
+        return true;
+      }
       if (event.metaKey || event.ctrlKey) return false;
       if (event.key === ' ' && event.shiftKey) {
         pass(1);
+        return !!enc;
+      }
+      // ⇧⌫ undoes one ⇧Space too many.
+      if (event.key === 'Backspace' && event.shiftKey) {
+        pass(-1);
         return !!enc;
       }
       if (event.shiftKey) return false;
@@ -847,6 +858,13 @@
       }
       if (key === 'r') {
         renamingRow = selected;
+        return true;
+      }
+      // ↵ writes in the first cell, as a click there does. A focused key
+      // keeps its own ↵.
+      if (key === 'Enter' && !(event.target as Element | null)?.closest?.('button')) {
+        if (columns.length < 2) return false;
+        editing = { row: selected, col: 1 };
         return true;
       }
       if (key === 'Escape') {
@@ -916,7 +934,7 @@
         type="button"
         class="key"
         disabled={!enc}
-        title={m.foresight_turn_previous()}
+        title={m.foresight_turn_previous() + chordHint('foresight.previous')}
         aria-label={m.foresight_turn_previous()}
         on:click={() => pass(-1)}
       >

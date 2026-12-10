@@ -193,8 +193,8 @@ export const KEYBINDINGS: KeybindingEntry[] = [
   { id: 'command.read',          keys: { mac: '⌘E',   other: 'Ctrl+E' },        label: m.keys_read_note_rendered_or_edit, scope: 'command' },
   // In Play: the jot bar, from the editor too. ⇧⌘J in Prep and Play, from
   // the editor and the jot bar too; ⌘O is the selection's, as in the tree.
-  { id: 'command.jot',           keys: { mac: '⌘J',   other: 'Ctrl+J' },        label: m.keys_jot_line_to_session_note, scope: 'commandPlay' },
-  { id: 'command.sessionNote',   keys: { mac: '⇧⌘J',  other: 'Ctrl+Shift+J' },  label: m.keys_open_session_note, scope: 'command' },
+  { id: 'command.jot',           keys: { mac: '⌘J',   other: 'Ctrl+J' },        label: m.keys_jot_line_to_session_note, scope: 'global' },
+  { id: 'command.sessionNote',   keys: { mac: '⇧⌘J',  other: 'Ctrl+Shift+J' },  label: m.keys_open_session_note, scope: 'global' },
   { id: 'command.editorEscape',  keys: { mac: 'Esc',  other: 'Esc' },           label: m.keys_leave_editor_note_stays_open, scope: 'command' },
   // In Play, on the session player, as Legend Lore's collections take them.
   { id: 'command.next',          keys: { mac: '↓ / J', other: '↓ / J' },        label: m.keys_move_down_row, scope: 'commandPlay' },
@@ -228,12 +228,15 @@ export const KEYBINDINGS: KeybindingEntry[] = [
   { id: 'augury.clear',          keys: { mac: 'Esc',  other: 'Esc' },           label: m.keys_augury_clear, scope: 'augury' },
 
   // Foresight, from anywhere in it (ForesightPanel's handler). ↓/J ↑/K start
-  // from the turn's row; M, R, ⌘D and Esc act on the selected row.
+  // from the turn's row; M, R, ↵, ⌘O, ⌘D and Esc act on the selected row.
   { id: 'foresight.next',        keys: { mac: '⇧Space', other: 'Shift+Space' }, label: m.keys_foresight_next, scope: 'foresight' },
+  { id: 'foresight.previous',    keys: { mac: '⇧⌫',   other: 'Shift+Backspace' }, label: m.keys_foresight_previous, scope: 'foresight' },
   { id: 'foresight.down',        keys: { mac: '↓ / J', other: '↓ / J' },        label: m.keys_move_down_row, scope: 'foresight' },
   { id: 'foresight.up',          keys: { mac: '↑ / K', other: '↑ / K' },        label: m.keys_move_up_row, scope: 'foresight' },
   { id: 'foresight.out',         keys: { mac: 'M',    other: 'M' },             label: m.keys_foresight_out, scope: 'foresight', switch: true },
   { id: 'foresight.rename',      keys: { mac: 'R',    other: 'R' },             label: m.keys_rename_row, scope: 'foresight' },
+  { id: 'foresight.edit',        keys: { mac: '↵',    other: 'Enter' },         label: m.keys_foresight_edit, scope: 'foresight' },
+  { id: 'foresight.open',        keys: { mac: '⌘O',   other: 'Ctrl+O' },        label: m.keys_foresight_open, scope: 'foresight' },
   { id: 'foresight.duplicate',   keys: { mac: '⌘D',   other: 'Ctrl+D' },        label: m.keys_foresight_duplicate, scope: 'foresight' },
   { id: 'foresight.release',     keys: { mac: 'Esc',  other: 'Esc' },           label: m.keys_foresight_release, scope: 'foresight' },
 
