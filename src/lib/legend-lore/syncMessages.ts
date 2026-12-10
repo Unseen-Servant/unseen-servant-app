@@ -97,7 +97,6 @@ export function syncPromptMessage(c: PromptCounts): string {
   if (c.add > 0) parts.push(m.lore_sync_prompt_add({ count: c.add }));
   if (c.remove > 0) parts.push(m.lore_sync_prompt_remove({ count: c.remove }));
   if (c.update > 0) parts.push(m.lore_sync_prompt_update({ count: c.update }));
-  if (c.errors > 0) parts.push(m.lore_sync_prompt_errors({ count: c.errors }));
   return parts.join(', ');
 }
 

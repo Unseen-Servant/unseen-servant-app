@@ -255,11 +255,14 @@ fn settle_sidecar(
     };
 
     if let Err(message) = spawned {
-        set(
-            "sidecar",
-            StepState::Failed,
-            Some("Sidecar didn't start. Search and indexing are offline".into()),
-        );
+        // Another copy holding the library is the one failure the GM can
+        // fix on the spot, so the splash says so.
+        let detail = if message == crate::DATA_DIR_IN_USE {
+            message.clone()
+        } else {
+            "Sidecar didn't start. Search and indexing are offline".into()
+        };
+        set("sidecar", StepState::Failed, Some(detail));
         record_failure(message);
         return false;
     }

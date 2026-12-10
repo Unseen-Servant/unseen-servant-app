@@ -26,7 +26,7 @@ const allSilent: SyncPreferences = {
   modificationPolicy: 'silent',
 };
 
-const noCounts = { moved: 0, missing: 0, add: 0, remove: 0, update: 0, errors: 0 };
+const noCounts = { moved: 0, missing: 0, add: 0, remove: 0, update: 0 };
 
 // Each bucket: the summary that fills it, the policy key that governs it,
 // and the prompt counts it produces when that policy asks.
@@ -81,15 +81,9 @@ describe('decideSyncAction', () => {
     });
   });
 
-  it('prompts for errors even when every bucket is silent', () => {
-    expect(decideSyncAction(summary({ errors: 2 }), allSilent, false)).toEqual({
-      kind: 'prompt',
-      counts: { ...noCounts, errors: 2 },
-    });
-    expect(decideSyncAction(summary({ add: 1, errors: 2 }), allSilent, false)).toEqual({
-      kind: 'prompt',
-      counts: { ...noCounts, errors: 2 },
-    });
+  it('never prompts for books whose folder cannot be reached: sync cannot act on them', () => {
+    expect(decideSyncAction(summary({ errors: 2 }), allAsk, false)).toEqual({ kind: 'noop' });
+    expect(decideSyncAction(summary({ add: 1, errors: 2 }), allSilent, false)).toEqual({ kind: 'silent' });
   });
 
   it('prompts when any bucket asks, counting only the asking buckets', () => {

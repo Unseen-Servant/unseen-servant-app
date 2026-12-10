@@ -216,7 +216,6 @@ export interface PromptCounts {
   add: number;
   remove: number;
   update: number;
-  errors: number;
 }
 
 export type SyncAction =

@@ -196,8 +196,8 @@
   "help_about": "About",
   "guides_ready": "Ready",
   "trouble_embedder": "Search says the embedder isn't running",
-  "trouble_embedder_shows": "“The embedder isn’t running. Quit Unseen Servant and open it again to search.” · “Embedder isn’t running. Search waits for it” · “Embedder didn’t answer. Search waits for it”",
-  "trouble_embedder_fix": "The embedder starts with Unseen Servant and takes a few seconds to load its model. If it stays down, quit Unseen Servant and open it again. If it fails again, reinstall the app, and send {#em}llama-server.log{/em} from the data folder with your report (below).",
+  "trouble_embedder_shows": "“The embedder isn’t running. A search starts it again…” · “Embedder isn’t running. Search waits for it” · “Embedder didn’t answer. Search waits for it”",
+  "trouble_embedder_fix": "The embedder starts with Unseen Servant and takes a few seconds to load its model. A search starts a stopped embedder again. If it stays down, quit Unseen Servant and open it again. If it fails again, reinstall the app, and send {#em}llama-server.log{/em} and {#em}llama-server.prev.log{/em} from the data folder with your report (below).",
   "trouble_index": "Books failed to index",
   "trouble_index_shows": "“2 books failed” · “Added 3 books · 1 failed”",
   "trouble_index_fix": "Hover that line in the status bar for each book's reason. {#em}Empty or scanned PDF{/em} means its pages are pictures with no text: run it through an OCR tool, then tick it again. A locked or damaged PDF fails the same way. If every book failed at once, the embedder is likely down (above).",
@@ -208,8 +208,8 @@
   "trouble_mcp_shows": "“MCP not detected” on the status bar lamp · the agent says “Cannot connect to Unseen Servant”",
   "trouble_mcp_fix": "Unseen Servant has to be running: closing its window doesn't quit it, quitting does. Check the config is in the agent's MCP settings (Help → Guides → Servant) and restart the agent after any edit. If the app moved since you copied the config, copy it again: the config holds the app's location.",
   "trouble_offline": "Search and indexing are offline",
-  "trouble_offline_shows": "“Sidecar didn’t start. Search and indexing are offline” · “Library store didn’t open” · “Indexer failed to start. See log: …”",
-  "trouble_offline_fix": "Quit Unseen Servant and open it again; a first launch after installing can be slow. If it fails again, copy {#em}sidecar.log{/em} out of the data folder before reopening, as every launch starts a new one, and send it with your report (below).",
+  "trouble_offline_shows": "“Sidecar didn’t start. Search and indexing are offline” · “Library store didn’t open” · “Sidecar didn’t start. See Help → Troubleshooting” · “Another copy of Unseen Servant is running and has this library open”",
+  "trouble_offline_fix": "If another copy of Unseen Servant has the library open, close it first. Otherwise quit Unseen Servant and open it again; a first launch after installing can be slow. If it fails again, send {#em}sidecar.log{/em} and {#em}sidecar.prev.log{/em} from the data folder with your report (below). The second one is the launch before.",
   "trouble_offline_reveal": "reveal data folder",
   "trouble_library": "The library folder can't be reached",
   "trouble_library_shows": "“Library folder isn’t reachable: …” · “Library folder is no longer accessible: …” · “Library folder isn’t responding: …”",
@@ -323,7 +323,7 @@
   "about_mcp_logo": "MCP project — MIT",
   "lore_panel_open_missing": "Could not locate \"{filename}\" on disk.",
   "lore_panel_open_failed": "Failed to open {filename}: {error}",
-  "lore_panel_sidecar_failed": "Indexer failed to start. See log: {path}",
+  "lore_panel_sidecar_failed": "Sidecar didn’t start. See Help → Troubleshooting",
   "lore_panel_library_missing": "Library folder is no longer accessible: {folder}",
   "lore_panel_sync_queued": "sync queued",
   "lore_panel_sync": "sync",
@@ -524,7 +524,7 @@
   "lore_systemtag_clear": "Clear tags",
   "lore_results_label": "Search results",
   "lore_results_no_sidecar": "The sidecar isn’t running. Quit Unseen Servant and open it again to search.",
-  "lore_results_no_embedder": "The embedder isn’t running. Quit Unseen Servant and open it again to search.",
+  "lore_results_no_embedder": "The embedder isn’t running. A search starts it again; if it stays down, quit Unseen Servant and open it again.",
   "lore_results_searching": "Searching…",
   "lore_results_no_indexed": "No indexed files.",
   "lore_results_nothing_in_scope": "Nothing in scope.",
@@ -1137,21 +1137,6 @@
   "lore_sync_prompt_add": "{count} to add",
   "lore_sync_prompt_remove": "{count} to remove",
   "lore_sync_prompt_update": "{count} to update",
-  "lore_sync_prompt_errors": [
-    {
-      "declarations": [
-        "input count",
-        "local countPlural = count: plural"
-      ],
-      "selectors": [
-        "countPlural"
-      ],
-      "match": {
-        "countPlural=one": "{count} error",
-        "countPlural=*": "{count} errors"
-      }
-    }
-  ],
   "lore_sync_cleared": [
     {
       "declarations": [

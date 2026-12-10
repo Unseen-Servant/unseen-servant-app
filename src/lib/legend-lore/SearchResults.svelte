@@ -199,12 +199,14 @@
     <div class="state-msg state-warn">
       {m.lore_results_no_sidecar()}
     </div>
+  {:else if isLoading && results.length === 0}
+    <!-- Before the embedder's warning: a search starts a stopped embedder
+         again, so while one runs, the warning would be out of date. -->
+    <div class="state-msg">{m.lore_results_searching()}</div>
   {:else if !embedderRunning && results.length === 0}
     <div class="state-msg state-warn">
       {m.lore_results_no_embedder()}
     </div>
-  {:else if isLoading && results.length === 0}
-    <div class="state-msg">{m.lore_results_searching()}</div>
   {:else if error}
     <div class="state-msg state-error">{error}</div>
   {:else if results.length === 0 && query}

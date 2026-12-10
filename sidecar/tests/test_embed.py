@@ -181,3 +181,15 @@ def test_real_server_embeds_and_fits_a_long_input(monkeypatch):
     assert len(a) == embedder.EMBEDDING_DIM
     assert abs(dot(a, a) - 1) < 1e-3 and abs(dot(long, long) - 1) < 1e-3
     assert dot(a, b) > dot(a, c)
+
+
+def test_a_restart_keeps_the_last_llama_server_log(tmp_path):
+    """A crash's log survives the restart that follows it."""
+    from legend_lore import embedder
+
+    (tmp_path / "llama-server.log").write_text("GGML_ASSERT: the crash")
+    with embedder._new_log(tmp_path) as log:
+        log.write("loading model")
+
+    assert (tmp_path / "llama-server.prev.log").read_text() == "GGML_ASSERT: the crash"
+    assert (tmp_path / "llama-server.log").read_text() == "loading model"

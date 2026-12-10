@@ -93,7 +93,7 @@ describe('reindexSummary', () => {
 });
 
 describe('syncPromptMessage', () => {
-  const none = { moved: 0, missing: 0, add: 0, remove: 0, update: 0, errors: 0 };
+  const none = { moved: 0, missing: 0, add: 0, remove: 0, update: 0 };
 
   it('names each kind of disk change instead of lumping them', () => {
     expect(syncPromptMessage({ ...none, moved: 2, missing: 1, add: 3 }))
@@ -102,11 +102,6 @@ describe('syncPromptMessage', () => {
 
   it('is empty when there is nothing to ask about', () => {
     expect(syncPromptMessage(none)).toBe('');
-  });
-
-  it('pluralizes errors', () => {
-    expect(syncPromptMessage({ ...none, errors: 1 })).toBe('1 error');
-    expect(syncPromptMessage({ ...none, remove: 1, errors: 2 })).toBe('1 to remove, 2 errors');
   });
 });
 

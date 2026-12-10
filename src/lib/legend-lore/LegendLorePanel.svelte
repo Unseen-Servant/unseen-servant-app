@@ -740,9 +740,13 @@
     // this window even exists, so we also poll the stashed state here;
     // the listener covers any future failures (e.g. mid-session restart).
     function showSidecarFailure(payload: { log_path: string; message: string }) {
+      // The reason and the log rest in the tooltip; Troubleshooting says
+      // what to do. Closable: search being offline shows on every search.
       jobNotification.show({
         type: 'error',
-        message: m.lore_panel_sidecar_failed({ path: payload.log_path }),
+        message: m.lore_panel_sidecar_failed(),
+        detail: `${payload.message}\n${payload.log_path}`,
+        dismissible: true,
         duration: null,
       });
     }

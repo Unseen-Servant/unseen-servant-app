@@ -37,9 +37,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - **A pad press in Augury puts the caret in the formula.** A typed `+5` goes into the formula and `↵` rolls; `Esc` gives the digit keys back to the rack
 - **`A` in Play spends the session player's beat** when no note or beat is under the pointer
 - **`⌘J` jots from any tool.** A line goes to the session note from Foresight, Augury or Legend Lore, and `⇧⌘J` opens the session note from any tool
+- **The previous run's logs stay.** `sidecar.prev.log` and `llama-server.prev.log` keep the log from before a relaunch or an embedder restart, so a report can include the failure
+- **A search starts a stopped embedder again.** Search results show "Searching…" while it starts, and the copy no longer tells users to quit first
+- **The Sidecar failure note can be closed** and points to Help → Troubleshooting; the splash says when another copy of the app has the library open
 
 ### Fixed
 
+- **The [sync] prompt no longer counts books on a drive that is not connected.** Sync could not act on them, so the prompt did not go away
 - **Only the app and its MCP server get an answer from the app's local service.** Other programs and web pages on the same computer get a refusal; an AI agent that is already connected continues to work
 - **A system proxy does not receive the app's data.** Search text, note text and book text stay on the computer when the computer uses a proxy
 - **Command keeps a note's text when a save fails.** It tries the save again, and asks before a different note or campaign opens over text that is not saved

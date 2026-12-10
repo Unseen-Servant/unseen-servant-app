@@ -449,7 +449,7 @@ fn sidecar_not_ready_message(log_path: &Path) -> String {
 }
 
 /// What the app says when another sidecar has the data dir.
-const DATA_DIR_IN_USE: &str =
+pub(crate) const DATA_DIR_IN_USE: &str =
     "Another copy of Unseen Servant is running and has this library open. Close it, then start the app again.";
 
 /// How long a launch waits for the data dir: a sidecar whose app crashed
@@ -500,6 +500,14 @@ fn start_sidecar(
     start_sidecar_within(data_dir, models_dir, llama_server, DATA_DIR_WAIT)
 }
 
+/// Move a finished run's log aside, over the one before it. A log that
+/// isn't there, or can't move, is no reason not to start.
+fn keep_previous_log(log: &Path, previous: &Path) {
+    if log.exists() {
+        let _ = std::fs::rename(log, previous);
+    }
+}
+
 /// ``start_sidecar`` with its wait for the data dir spelled out.
 fn start_sidecar_within(
     data_dir: &Path,
@@ -539,7 +547,13 @@ fn start_sidecar_within(
 
     // Log sidecar stderr to a file for diagnostics (especially useful in
     // production builds where there is no terminal to observe output).
+    // The last run's log is kept as sidecar.prev.log: a relaunch is what
+    // every error asks for, and it mustn't take the failure's log with it.
     let log_dir = data_dir.parent().unwrap_or(data_dir);
+    keep_previous_log(
+        &log_dir.join("sidecar.log"),
+        &log_dir.join("sidecar.prev.log"),
+    );
     let log_file = std::fs::File::create(log_dir.join("sidecar.log"))
         .map_err(|e| format!("Failed to create sidecar log file: {}", e))?;
     let stderr_file = log_file
@@ -1020,6 +1034,29 @@ mod tests {
         assert_eq!(read(dir.join("sidecar.token")), "s3cret");
         assert_eq!(read(app_dir.join("sidecar.log")), "serving");
         std::fs::remove_dir_all(&app_dir).unwrap();
+    }
+
+    #[test]
+    fn the_previous_log_is_kept_beside_the_new_one() {
+        let dir = scratch_dir("prev-log");
+        let log = dir.join("sidecar.log");
+        let previous = dir.join("sidecar.prev.log");
+        std::fs::write(&previous, "older").unwrap();
+        std::fs::write(&log, "Traceback: the crash").unwrap();
+
+        keep_previous_log(&log, &previous);
+
+        assert!(!log.exists());
+        assert_eq!(
+            std::fs::read_to_string(&previous).unwrap(),
+            "Traceback: the crash"
+        );
+        keep_previous_log(&log, &previous);
+        assert_eq!(
+            std::fs::read_to_string(&previous).unwrap(),
+            "Traceback: the crash"
+        );
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]

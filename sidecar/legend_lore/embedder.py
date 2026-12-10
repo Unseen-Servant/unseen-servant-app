@@ -134,7 +134,7 @@ def start_embedder(log_dir: Path | None = None) -> None:
         if binary is None or model is None:
             return
         port = _free_port()
-        log = open(_log_dir / "llama-server.log", "w") if _log_dir else subprocess.DEVNULL
+        log = _new_log(_log_dir) if _log_dir else subprocess.DEVNULL
         try:
             _proc = subprocess.Popen(
                 [str(binary), "-m", str(model), *LLAMA_SERVER_FLAGS,
@@ -146,6 +146,17 @@ def start_embedder(log_dir: Path | None = None) -> None:
             print(f"Could not start llama-server ({binary}): {e}")
             return
         _base_url = f"http://127.0.0.1:{port}"
+
+
+def _new_log(log_dir: Path):
+    """A fresh llama-server.log, the last run's kept as llama-server.prev.log:
+    a restart after a crash mustn't take the crash's log with it."""
+    log = log_dir / "llama-server.log"
+    try:
+        os.replace(log, log_dir / "llama-server.prev.log")
+    except OSError:
+        pass
+    return open(log, "w")
 
 
 def stop_embedder() -> None:
