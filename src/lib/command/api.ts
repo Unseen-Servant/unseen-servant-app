@@ -107,7 +107,6 @@ export const commandApi = {
   openNote: (campaign: string, path: string) => invoke<void>('command_open_note', { campaign, path }),
   /** Bring Foresight forward with this encounter open, from any window. */
   openEncounter: (campaign: string, path: string) => invoke<void>('command_open_encounter', { campaign, path }),
-  setSpendOnLaunch: (enabled: boolean) => invoke<CommandSettings>('command_set_spend_on_launch', { enabled }),
   getBoard: (campaign: string, session: string) => invoke<BoardView>('command_get_board', { campaign, session }),
   editBoard: (campaign: string, session: string, ops: BoardOp[]) =>
     invoke<BoardView>('command_edit_board', { campaign, session, ops }),

@@ -1,6 +1,6 @@
 <script lang="ts">
-  // Command's pane in Settings: where the campaigns live, and whether
-  // launching a beat spends it (design §4). The sidecar keeps both.
+  // Command's pane in Settings: where the campaigns live. The sidecar
+  // keeps it.
   import { onMount } from 'svelte';
   import { FOLDER, FOLDER_OPEN } from '../ui/iconPaths';
   import { commandApi } from './api';
@@ -18,19 +18,6 @@
       loadError = String(e);
     }
   });
-
-  async function setSpendOnLaunch(enabled: boolean) {
-    if (!settings) return;
-    const previous = settings;
-    settings = { ...settings, spend_on_launch: enabled };
-    saveError = null;
-    try {
-      settings = await commandApi.setSpendOnLaunch(enabled);
-    } catch (e) {
-      settings = previous;
-      saveError = String(e);
-    }
-  }
 
   /** Command closes the open campaign and opens a fresh Untitled in the
    *  folder chosen (command_choose_root). */
@@ -79,27 +66,6 @@
       </div>
     </section>
 
-    <section class="field">
-      <div class="field-head">
-        <h3 class="field-title section-title">{m.command_settings_play()}</h3>
-        <p class="field-desc">{m.command_settings_play_desc()}</p>
-      </div>
-
-      <div class="setting-row">
-        <div class="setting-row-head">
-          <div class="setting-row-title">{m.command_settings_spend()}</div>
-          <div class="setting-row-desc">{m.command_settings_spend_desc()}</div>
-        </div>
-        <select
-          class="setting-select"
-          value={settings.spend_on_launch ? 'on' : 'off'}
-          on:change={(e) => setSpendOnLaunch(e.currentTarget.value === 'on')}
-        >
-          <option value="on">{m.command_settings_on()}</option>
-          <option value="off">{m.command_settings_off()}</option>
-        </select>
-      </div>
-    </section>
     {#if saveError}<p class="field-desc error-text">{saveError}</p>{/if}
   {:else}
     <p class="field-desc">{m.command_settings_loading()}</p>
@@ -137,34 +103,6 @@
 
   .error-text {
     color: var(--text-danger);
-  }
-
-  .setting-row {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 0.75rem;
-    align-items: center;
-    padding: 0.4rem 0.1rem;
-  }
-
-  .setting-row-head {
-    display: flex;
-    flex-direction: column;
-    gap: 0.15rem;
-    min-width: 0;
-  }
-
-  .setting-row-title {
-    font-family: var(--font-heading, var(--font-body));
-    font-size: 0.8rem;
-    color: var(--text-primary);
-  }
-
-  .setting-row-desc {
-    font-family: var(--font-body);
-    font-size: 0.75rem;
-    color: var(--text-secondary);
-    line-height: 1.35;
   }
 
   .path-row {
@@ -212,22 +150,5 @@
   .btn-icon-svg {
     width: 16px;
     height: 16px;
-  }
-
-  .setting-select {
-    font-family: var(--font-body);
-    font-size: 0.8rem;
-    padding: 0.3rem 0.5rem;
-    background: var(--bg-focused);
-    color: var(--text-primary);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-md);
-    cursor: pointer;
-    width: 8rem;
-  }
-
-  .setting-select:focus {
-    outline: 1px solid var(--text-accent);
-    outline-offset: -1px;
   }
 </style>

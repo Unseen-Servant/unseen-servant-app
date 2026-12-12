@@ -87,6 +87,15 @@ def test_v1_file_hybrid_false_is_the_old_default(tmp_path):
     assert loaded.rerank is False
 
 
+def test_a_stored_variant_expansion_is_not_read_back(tmp_path):
+    """Its switch is gone from Settings, so one left on would stay on."""
+    (tmp_path / "search_settings.json").write_text(
+        '{"version": 2, "variant_expansion": true, "rerank": false}')
+    loaded = load_search_settings(tmp_path)
+    assert loaded.variant_expansion is False
+    assert loaded.rerank is False
+
+
 def test_v2_file_keeps_an_explicit_hybrid_off(client, tmp_path):
     client.put("/api/search-settings", json={"hybrid": False})
     raw = json.loads((tmp_path / "search_settings.json").read_text())

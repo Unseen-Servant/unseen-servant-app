@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { decideSyncAction } from './syncPolicy';
-import { DEFAULT_SYNC_PREFERENCES, type IndexStatusSummary, type SyncPreferences } from './types';
+import { DEFAULT_SYNC_PREFERENCES, type IndexStatusSummary } from './types';
 
 function summary(overrides: Partial<IndexStatusSummary> = {}): IndexStatusSummary {
   return {
@@ -10,71 +10,47 @@ function summary(overrides: Partial<IndexStatusSummary> = {}): IndexStatusSummar
   };
 }
 
-const allAsk: SyncPreferences = {
-  backgroundCheckInterval: 60,
-  diskEventsPolicy: 'ask',
-  selectionPolicy: 'ask',
-  deselectionPolicy: 'ask',
-  modificationPolicy: 'ask',
-};
-
-const allSilent: SyncPreferences = {
-  ...allAsk,
-  diskEventsPolicy: 'silent',
-  selectionPolicy: 'silent',
-  deselectionPolicy: 'silent',
-  modificationPolicy: 'silent',
-};
-
-const noCounts = { moved: 0, missing: 0, add: 0, remove: 0, update: 0 };
-
-// Each bucket: the summary that fills it, the policy key that governs it,
-// and the prompt counts it produces when that policy asks.
-const BUCKETS: [string, Partial<IndexStatusSummary>, keyof SyncPreferences, Partial<typeof noCounts>][] = [
-  ['rename', { rename: 2 }, 'diskEventsPolicy', { moved: 2 }],
-  ['auto_remove', { auto_remove: 2 }, 'diskEventsPolicy', { missing: 2 }],
-  ['stale', { stale: 2 }, 'diskEventsPolicy', { missing: 2 }],
-  ['add', { add: 2 }, 'selectionPolicy', { add: 2 }],
-  ['remove', { remove: 2 }, 'deselectionPolicy', { remove: 2 }],
-  ['update', { update: 2 }, 'modificationPolicy', { update: 2 }],
-];
+const prefs = DEFAULT_SYNC_PREFERENCES;
+const never = { ...prefs, backgroundCheckInterval: 0 as const };
+const noCounts = { add: 0, remove: 0, update: 0 };
 
 describe('decideSyncAction', () => {
   it('does nothing when the library is up to date', () => {
-    expect(decideSyncAction(summary(), allAsk, false)).toEqual({ kind: 'noop' });
-    expect(decideSyncAction(summary(), allSilent, true)).toEqual({ kind: 'noop' });
+    expect(decideSyncAction(summary(), prefs, false)).toEqual({ kind: 'noop' });
+    expect(decideSyncAction(summary(), prefs, true)).toEqual({ kind: 'noop' });
   });
 
-  it('ignores outdated books: re-extraction is reindex-all\'s job, not sync\'s', () => {
-    expect(decideSyncAction(summary({ outdated: 5 }), allAsk, true)).toEqual({ kind: 'noop' });
+  it("ignores outdated books: re-extraction is reindex-all's job, not sync's", () => {
+    expect(decideSyncAction(summary({ outdated: 5 }), prefs, true)).toEqual({ kind: 'noop' });
   });
 
-  describe.each(BUCKETS)('the %s bucket', (_name, filled, policyKey, counts) => {
-    it('prompts with its count when its policy asks', () => {
-      expect(decideSyncAction(summary(filled), allAsk, false)).toEqual({
-        kind: 'prompt',
-        counts: { ...noCounts, ...counts },
-      });
-    });
-
-    it('syncs silently when its policy is silent', () => {
-      const prefs = { ...allAsk, [policyKey]: 'silent' };
+  it.each([['rename', { rename: 2 }], ['auto_remove', { auto_remove: 2 }], ['stale', { stale: 2 }]])(
+    'applies a disk event (%s) without asking',
+    (_name, filled) => {
       expect(decideSyncAction(summary(filled), prefs, false)).toEqual({ kind: 'silent' });
-    });
-  });
+    },
+  );
 
-  it('adds stale to auto_remove under "missing", apart from "moved"', () => {
-    const action = decideSyncAction(summary({ rename: 1, auto_remove: 2, stale: 3 }), allAsk, false);
-    expect(action).toEqual({ kind: 'prompt', counts: { ...noCounts, moved: 1, missing: 5 } });
+  it.each([['add', { add: 2 }], ['remove', { remove: 2 }], ['update', { update: 2 }]])(
+    'asks before embedding work or dropping chunks (%s)',
+    (_name, filled) => {
+      expect(decideSyncAction(summary(filled), prefs, false)).toEqual({
+        kind: 'prompt',
+        counts: { ...noCounts, ...filled },
+      });
+    },
+  );
+
+  it('asks for the asking buckets only; the disk events ride along with the sync', () => {
+    const action = decideSyncAction(summary({ rename: 4, add: 1 }), prefs, false);
+    expect(action).toEqual({ kind: 'prompt', counts: { ...noCounts, add: 1 } });
   });
 
   it('never checks in the background when the interval is 0', () => {
-    const never = { ...allAsk, backgroundCheckInterval: 0 as const };
-    expect(decideSyncAction(summary({ add: 3, errors: 1 }), never, false)).toEqual({ kind: 'noop' });
+    expect(decideSyncAction(summary({ add: 3, rename: 1 }), never, false)).toEqual({ kind: 'noop' });
   });
 
   it('still answers a user-triggered check when the interval is 0', () => {
-    const never = { ...allAsk, backgroundCheckInterval: 0 as const };
     expect(decideSyncAction(summary({ add: 3 }), never, true)).toEqual({
       kind: 'prompt',
       counts: { ...noCounts, add: 3 },
@@ -82,14 +58,7 @@ describe('decideSyncAction', () => {
   });
 
   it('never prompts for books whose folder cannot be reached: sync cannot act on them', () => {
-    expect(decideSyncAction(summary({ errors: 2 }), allAsk, false)).toEqual({ kind: 'noop' });
-    expect(decideSyncAction(summary({ add: 1, errors: 2 }), allSilent, false)).toEqual({ kind: 'silent' });
-  });
-
-  it('prompts when any bucket asks, counting only the asking buckets', () => {
-    // Default prefs: disk events silent, the rest ask. The silent moves
-    // ride along with whatever sync the prompt starts.
-    const action = decideSyncAction(summary({ rename: 4, add: 1 }), DEFAULT_SYNC_PREFERENCES, false);
-    expect(action).toEqual({ kind: 'prompt', counts: { ...noCounts, add: 1 } });
+    expect(decideSyncAction(summary({ errors: 2 }), prefs, false)).toEqual({ kind: 'noop' });
+    expect(decideSyncAction(summary({ rename: 1, errors: 2 }), prefs, false)).toEqual({ kind: 'silent' });
   });
 });

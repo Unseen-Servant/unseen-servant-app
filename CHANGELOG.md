@@ -44,6 +44,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - **A result sent to Command is named after its own section.** The sections above it go into the source line under the note; notes sent before keep their names
 - **`⌘K` reaches Legend Lore from a window that Legend Lore is not in** and puts the caret in its search bar
 
+### Removed
+
+- **The _Spend beats on launch_ setting.** Spending stays manual: `A`, the spend key or the menu marks a beat spent
+- **The experimental _Spacing-variant expansion_ switch.** It made results worse; a setting that was on before turns off
+- **The _deselect folder_ link in Settings → Library**
+- **The four _When changes are detected_ settings.** Renames, moves and missing books are applied when the library is checked; books to add, remove or update wait for `[sync]`
+
 ### Fixed
 
 - **`⌘S` in another tool's field does not start a sync,** and `⌘N` outside Legend Lore does not start a new collection

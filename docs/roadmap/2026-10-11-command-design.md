@@ -188,7 +188,7 @@ Prep notes, reminders…
 
 Further rules:
 
-- **Spending is manual by default, beats included:** launching a beat doesn't spend it. A setting, *spend beats on launch* (default off), makes a launch spend the beat. The UI says "spent" for every note, beats included: it's one word for one key (§10).
+- **Spending is manual by default, beats included:** launching a beat doesn't spend it. A setting, *spend beats on launch* (default off), made a launch spend the beat; it was removed on 2026-12-09, as A and the spend key cover it. The UI says "spent" for every note, beats included: it's one word for one key (§10).
 - **The active session** defaults to the latest by `date` when a campaign opens.
 
 ---

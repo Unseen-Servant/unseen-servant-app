@@ -93,11 +93,10 @@ describe('reindexSummary', () => {
 });
 
 describe('syncPromptMessage', () => {
-  const none = { moved: 0, missing: 0, add: 0, remove: 0, update: 0 };
+  const none = { add: 0, remove: 0, update: 0 };
 
-  it('names each kind of disk change instead of lumping them', () => {
-    expect(syncPromptMessage({ ...none, moved: 2, missing: 1, add: 3 }))
-      .toBe('2 moved, 1 missing on disk, 3 to add');
+  it('names each kind of change instead of lumping them', () => {
+    expect(syncPromptMessage({ ...none, add: 3, remove: 1 })).toBe('3 to add, 1 to remove');
   });
 
   it('is empty when there is nothing to ask about', () => {

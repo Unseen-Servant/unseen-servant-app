@@ -761,7 +761,6 @@ pub fn run() {
             command::command_save_encounter_columns,
             command::command_open_note,
             command::command_open_encounter,
-            command::command_set_spend_on_launch,
             command::command_get_board,
             command::command_edit_board,
             command::command_arrange_board,

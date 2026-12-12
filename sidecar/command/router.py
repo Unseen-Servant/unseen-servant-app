@@ -26,7 +26,6 @@ from .settings import default_root, load_settings, save_settings
 class SettingsUpdate(BaseModel):
     # Each field is changed only when sent; ``root: null`` forgets the folder.
     root: str | None = None
-    spend_on_launch: bool | None = None
 
 
 class CampaignCreate(BaseModel):
@@ -323,8 +322,6 @@ def build_router(app, data_dir: Path | None) -> APIRouter:
                 if not path.is_absolute() or not path.is_dir():
                     raise HTTPException(422, f"Not a folder: {update.root}")
                 changes["root"] = str(path)
-        if update.spend_on_launch is not None:
-            changes["spend_on_launch"] = update.spend_on_launch
         with write_lock:
             before = state["settings"]
             settings = before.model_copy(update=changes)
@@ -732,8 +729,7 @@ def build_router(app, data_dir: Path | None) -> APIRouter:
 
     @router.post("/live/launch")
     def launch(body: Launch):
-        """Make the beat's notes the live set. With *spend beats on launch*
-        on, the beat is spent too."""
+        """Make the beat's notes the live set. Spending stays the GM's, by hand."""
         camp = campaign_path(body.campaign)
         with write_lock:
             prep.require_in(camp, body.beat, prep.BEATS)
@@ -741,8 +737,6 @@ def build_router(app, data_dir: Path | None) -> APIRouter:
             if beat is None:
                 raise vault.NotFound(f"No beat at {body.beat!r}")
             notes = [r["path"] for r in beat["notes"] if r["path"]]
-            if state["settings"].spend_on_launch and not beat["spent"]:
-                prep.set_spent(camp, body.beat, True)
             snapshot = live.set(body.campaign, body.beat, notes)
         announce(snapshot)
         return snapshot

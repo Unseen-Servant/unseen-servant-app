@@ -31,7 +31,7 @@ def cmd(bare_client, campaign_root):
 
 def test_nothing_works_until_a_campaign_folder_is_set(bare_client):
     assert bare_client.get("/api/command/settings").json() == {
-        "root": None, "spend_on_launch": False, "last_campaign": None, "places": [],
+        "root": None, "last_campaign": None, "places": [],
     }
     assert bare_client.get("/api/command/campaigns").status_code == 409
 
@@ -39,20 +39,26 @@ def test_nothing_works_until_a_campaign_folder_is_set(bare_client):
 def test_settings_refuse_a_missing_folder_and_persist(bare_client, campaign_root, tmp_path):
     assert bare_client.put("/api/command/settings", json={"root": str(tmp_path / "nope")}).status_code == 422
     assert bare_client.put("/api/command/settings", json={"root": str(campaign_root)}).json() == {
-        "root": str(campaign_root), "spend_on_launch": False, "last_campaign": None, "places": [],
+        "root": str(campaign_root), "last_campaign": None, "places": [],
     }
     assert load_settings(tmp_path).root == str(campaign_root)
 
 
 def test_settings_change_only_the_fields_sent(bare_client, campaign_root, tmp_path):
     bare_client.put("/api/command/settings", json={"root": str(campaign_root)})
-    assert bare_client.put("/api/command/settings", json={"spend_on_launch": True}).json() == {
-        "root": str(campaign_root), "spend_on_launch": True, "last_campaign": None, "places": [],
-    }
-    assert bare_client.put("/api/command/settings", json={"root": None}).json() == {
-        "root": None, "spend_on_launch": True, "last_campaign": None, "places": [],
-    }
-    assert load_settings(tmp_path).spend_on_launch is True
+    assert bare_client.put("/api/command/settings", json={}).json()["root"] == str(campaign_root)
+    assert bare_client.put("/api/command/settings", json={"root": None}).json()["root"] is None
+    assert load_settings(tmp_path).root is None
+
+
+def test_a_settings_file_from_before_still_loads(tmp_path):
+    """spend_on_launch was a setting until 2026-12; a file that has it loads."""
+    (tmp_path / "command_settings.json").write_text(
+        '{"version": 1, "root": "/campaigns", "spend_on_launch": true, "places": []}'
+    )
+    settings = load_settings(tmp_path)
+    assert settings.root == "/campaigns"
+    assert "spend_on_launch" not in settings.model_dump()
 
 
 def test_campaign_round_trip(cmd, campaign_root):
@@ -271,13 +277,6 @@ def test_launching_a_beat_makes_its_notes_live_and_writes_nothing(table, campaig
 
     missing = table.post("/api/command/live/launch", json={"campaign": "Strahd", "beat": "Beats/Nope.md"})
     assert missing.status_code == 404
-
-
-def test_spend_on_launch_spends_the_beat(table):
-    table.put("/api/command/settings", json={"spend_on_launch": True})
-    table.post("/api/command/live/launch", json={"campaign": "Strahd", "beat": "Beats/Ambush.md"})
-    index = table.get("/api/command/campaign", params={"name": "Strahd"}).json()
-    assert index["beats"][0]["spent"] == "2026-10-18"
 
 
 def test_improvising_changes_the_live_set_not_the_beat(table):

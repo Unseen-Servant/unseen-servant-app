@@ -1,10 +1,11 @@
 import type { IndexStatusSummary, SyncAction, SyncPreferences } from './types';
 
-// What a status check should do with the library's pending changes: nothing,
-// a sync without asking (every non-empty bucket's policy is silent), or a
-// prompt counting the buckets whose policy asks. A book whose folder can't
-// be reached is not one: sync can't act on it, and the library-folder
-// note reports an unplugged drive.
+// What a status check should do with the library's pending changes. One
+// fixed rule: what happened on disk (a book renamed or moved, a book gone,
+// a stale selection) is applied without asking; what costs embedding work
+// or drops a book's chunks (books to add, to remove, to update) waits for
+// [sync]. A book whose folder can't be reached is neither: sync can't act on
+// it, and the library-folder note reports an unplugged drive.
 export function decideSyncAction(
   summary: IndexStatusSummary,
   prefs: SyncPreferences,
@@ -15,36 +16,11 @@ export function decideSyncAction(
   }
 
   const { add, remove, update, rename, auto_remove, stale } = summary;
-  const diskTotal = rename + auto_remove + stale;
-
-  const askDisk = prefs.diskEventsPolicy === 'ask' && diskTotal > 0;
-  const askAdd = prefs.selectionPolicy === 'ask' && add > 0;
-  const askRemove = prefs.deselectionPolicy === 'ask' && remove > 0;
-  const askUpdate = prefs.modificationPolicy === 'ask' && update > 0;
-  const anyAsk = askDisk || askAdd || askRemove || askUpdate;
-
-  const silentDisk = prefs.diskEventsPolicy === 'silent' && diskTotal > 0;
-  const silentAdd = prefs.selectionPolicy === 'silent' && add > 0;
-  const silentRemove = prefs.deselectionPolicy === 'silent' && remove > 0;
-  const silentUpdate = prefs.modificationPolicy === 'silent' && update > 0;
-  const anySilent = silentDisk || silentAdd || silentRemove || silentUpdate;
-
-  if (!anyAsk && !anySilent) {
-    return { kind: 'noop' };
+  if (add + remove + update > 0) {
+    return { kind: 'prompt', counts: { add, remove, update } };
   }
-
-  if (!anyAsk) {
+  if (rename + auto_remove + stale > 0) {
     return { kind: 'silent' };
   }
-
-  return {
-    kind: 'prompt',
-    counts: {
-      moved: askDisk ? rename : 0,
-      missing: askDisk ? auto_remove + stale : 0,
-      add: askAdd ? add : 0,
-      remove: askRemove ? remove : 0,
-      update: askUpdate ? update : 0,
-    },
-  };
+  return { kind: 'noop' };
 }

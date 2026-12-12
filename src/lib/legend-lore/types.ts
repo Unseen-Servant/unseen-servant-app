@@ -179,8 +179,6 @@ export interface SearchResponse {
   exhausted: boolean;
 }
 
-export type BucketPolicy = 'silent' | 'ask';
-
 // 0 = never check in the background. Other values are seconds.
 export type BackgroundCheckInterval = 0 | 15 | 30 | 60 | 300;
 
@@ -194,25 +192,14 @@ export const BACKGROUND_CHECK_OPTIONS: { value: BackgroundCheckInterval; label: 
 
 export interface SyncPreferences {
   backgroundCheckInterval: BackgroundCheckInterval;
-  diskEventsPolicy: BucketPolicy;
-  selectionPolicy: BucketPolicy;
-  deselectionPolicy: BucketPolicy;
-  modificationPolicy: BucketPolicy;
 }
 
 export const DEFAULT_SYNC_PREFERENCES: SyncPreferences = {
   backgroundCheckInterval: 60,
-  diskEventsPolicy: 'silent',
-  selectionPolicy: 'ask',
-  deselectionPolicy: 'ask',
-  modificationPolicy: 'ask',
 };
 
+// What [sync] would do: disk events are applied without asking.
 export interface PromptCounts {
-  // Disk events, split by what the user sees: an indexed book found under a
-  // new path, and a selected book no longer on disk (indexed or not).
-  moved: number;
-  missing: number;
   add: number;
   remove: number;
   update: number;

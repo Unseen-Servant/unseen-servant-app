@@ -937,9 +937,13 @@
   async function loadSyncPreferences(store: Awaited<ReturnType<typeof load>>): Promise<SyncPreferences> {
     const saved = await store.get<Record<string, unknown>>('syncPreferences');
     if (saved && typeof saved === 'object') {
-      // Migrate prior boolean shape if present
-      const merged: SyncPreferences = { ...DEFAULT_SYNC_PREFERENCES, ...(saved as Partial<SyncPreferences>) };
-      if ('backgroundChecks' in saved && !('backgroundCheckInterval' in saved)) {
+      // Only the check interval is a choice now; the four per-change
+      // policies became one fixed rule (syncPolicy.ts) and are dropped.
+      // Migrate the prior boolean shape if present.
+      const merged: SyncPreferences = { ...DEFAULT_SYNC_PREFERENCES };
+      if (typeof saved.backgroundCheckInterval === 'number') {
+        merged.backgroundCheckInterval = saved.backgroundCheckInterval as SyncPreferences['backgroundCheckInterval'];
+      } else if ('backgroundChecks' in saved) {
         merged.backgroundCheckInterval = saved.backgroundChecks ? 60 : 0;
       }
       return merged;
@@ -947,9 +951,7 @@
     // Migrate legacy syncMode if present, then persist new shape and remove old key
     const legacy = await store.get<string>('syncMode');
     let migrated: SyncPreferences = { ...DEFAULT_SYNC_PREFERENCES };
-    if (legacy === 'prompt') {
-      migrated = { ...migrated, diskEventsPolicy: 'ask' };
-    } else if (legacy === 'manual') {
+    if (legacy === 'manual') {
       migrated = { ...migrated, backgroundCheckInterval: 0 };
     }
     if (legacy) {
@@ -1460,17 +1462,6 @@
         error = String(e);
       }
     }
-  }
-
-  async function handleDeselectFolder() {
-    selectedFolder = '';
-    files = [];
-    expandedPaths = new Set();
-    error = '';
-    // The workspace unmounts with the folder; never re-mount into search.
-    searchViewOpen = false;
-    await saveState();
-    restartAutoSyncInterval();
   }
 
   async function loadFiles(path: string) {
@@ -4107,7 +4098,6 @@
     filesIndexed={(indexStatus?.summary?.up_to_date ?? 0) > 0}
     {mcpConnected}
     onSelectFolder={handleSelectFolder}
-    onDeselectFolder={handleDeselectFolder}
     onReindexAll={handleReindexAll}
     onDeleteIndex={handleDeleteIndex}
     onSyncPreferencesChange={handleSyncPreferencesChange}

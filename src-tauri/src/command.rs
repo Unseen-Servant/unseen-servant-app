@@ -45,9 +45,6 @@ const RETRY_MAX: Duration = Duration::from_secs(10);
 #[derive(Serialize, Deserialize, Debug)]
 pub struct CommandSettings {
     pub(crate) root: Option<String>,
-    /// Launching a beat marks it spent (design §4).
-    #[serde(default)]
-    spend_on_launch: bool,
     /// Folders outside the campaigns the shelf copies from (design §3.6).
     #[serde(default)]
     places: Vec<String>,
@@ -383,16 +380,6 @@ fn save_outcome(status: StatusCode, body: &str) -> Result<SaveOutcome, String> {
 #[tauri::command]
 pub async fn command_get_settings() -> Result<CommandSettings, String> {
     answer(client().get(api("/settings"))).await
-}
-
-#[tauri::command]
-pub async fn command_set_spend_on_launch(enabled: bool) -> Result<CommandSettings, String> {
-    answer(
-        client()
-            .put(api("/settings"))
-            .json(&serde_json::json!({ "spend_on_launch": enabled })),
-    )
-    .await
 }
 
 /// Not a command: the root changes only through the native picker
@@ -1552,7 +1539,7 @@ mod tests {
     #[test]
     fn settings_and_live_sets_keep_their_fields_on_the_way_through() {
         let settings = serde_json::json!({
-            "root": "/campaigns", "spend_on_launch": true, "places": ["/Homebrew"],
+            "root": "/campaigns", "places": ["/Homebrew"],
         });
         let parsed: CommandSettings = serde_json::from_value(settings.clone()).unwrap();
         assert_eq!(serde_json::to_value(parsed).unwrap(), settings);

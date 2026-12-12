@@ -86,7 +86,6 @@ export type SaveOutcome = { status: 'saved'; hash: string } | { status: 'conflic
 export interface CommandSettings {
   root: string | null;
   /** Launching a beat marks it spent. */
-  spend_on_launch: boolean;
   /** Folders outside the campaigns the shelf copies from, as added. */
   places: string[];
 }

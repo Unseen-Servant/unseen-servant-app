@@ -191,26 +191,6 @@
         </select>
       </div>
 
-      <fieldset class="experimental-group">
-        <legend class="experimental-legend readout-label">{m.lore_general_experimental()}</legend>
-
-        <div class="setting-row">
-          <div class="setting-row-head">
-            <div class="setting-row-title">{m.lore_general_variants()}</div>
-            <div class="setting-row-desc">
-              {m.lore_general_variants_desc()}
-            </div>
-          </div>
-          <select
-            class="setting-select"
-            value={settings.variant_expansion ? 'on' : 'off'}
-            on:change={setBool('variant_expansion')}
-          >
-            <option value="on">{m.lore_general_on()}</option>
-            <option value="off">{m.lore_general_off()}</option>
-          </select>
-        </div>
-      </fieldset>
 
       {#if saveError}
         <p class="field-desc error-text">{m.lore_general_save_error({ error: saveError })}</p>
@@ -307,25 +287,6 @@
   }
   .setting-select:disabled {
     cursor: default;
-  }
-
-  .experimental-group {
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-md);
-    padding: 0.4rem 0.6rem 0.6rem;
-    margin: 0;
-    width: 100%;
-    box-sizing: border-box;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 0.1rem;
-  }
-  /* Sized to its text: WebKit stretches a flex fieldset's legend to the
-     full width, cutting the top border away up to the far corner. */
-  .experimental-legend {
-    width: fit-content;
-    padding: 0 0.3rem;
   }
 
   .meta-row {

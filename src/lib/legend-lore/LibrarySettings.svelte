@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { BackgroundCheckInterval, BucketPolicy, SyncPreferences } from './types';
+  import type { BackgroundCheckInterval, SyncPreferences } from './types';
   import { BACKGROUND_CHECK_OPTIONS, DEFAULT_SYNC_PREFERENCES } from './types';
   import { FOLDER, FOLDER_OPEN } from '../ui/iconPaths';
   import ActionButton from '../ui/ActionButton.svelte';
@@ -18,44 +18,11 @@
   export let dataDir: string = '';
   export let lastSyncTime: Date | null = null;
   export let onSelectFolder: () => void = () => {};
-  export let onDeselectFolder: () => void = () => {};
   export let onReindexAll: () => void = () => {};
   export let onDeleteIndex: () => void = () => {};
   export let onSyncPreferencesChange: (partial: Partial<SyncPreferences>) => void = () => {};
   export let onOpenDataDir: () => void = () => {};
   export let onSync: () => void = () => {};
-
-  type PolicyKey = 'diskEventsPolicy' | 'selectionPolicy' | 'deselectionPolicy' | 'modificationPolicy';
-  const policyGroups: Array<{
-    key: PolicyKey;
-    title: () => string;
-    desc: () => string;
-  }> = [
-    {
-      key: 'diskEventsPolicy',
-      title: m.lore_library_policy_disk,
-      desc: m.lore_library_policy_disk_desc,
-    },
-    {
-      key: 'selectionPolicy',
-      title: m.lore_library_policy_select,
-      desc: m.lore_library_policy_select_desc,
-    },
-    {
-      key: 'deselectionPolicy',
-      title: m.lore_library_policy_deselect,
-      desc: m.lore_library_policy_deselect_desc,
-    },
-    {
-      key: 'modificationPolicy',
-      title: m.lore_library_policy_modified,
-      desc: m.lore_library_policy_modified_desc,
-    },
-  ];
-
-  function setPolicy(key: PolicyKey, value: BucketPolicy) {
-    onSyncPreferencesChange({ [key]: value } as Partial<SyncPreferences>);
-  }
 
   function setCheckInterval(value: BackgroundCheckInterval) {
     onSyncPreferencesChange({ backgroundCheckInterval: value });
@@ -202,20 +169,6 @@
         </svg>
       </button>
     </div>
-
-    {#if selectedFolder}
-      <div class="meta-row">
-        <button
-          type="button"
-          class="btn-link"
-          on:click={onDeselectFolder}
-          disabled={isSyncing}
-          title={m.lore_library_deselect_title()}
-        >
-          {m.lore_library_deselect()}
-        </button>
-      </div>
-    {/if}
   </section>
 
   <section class="field">
@@ -244,26 +197,6 @@
       </select>
     </div>
 
-    <fieldset class="policy-group" disabled={syncPreferences.backgroundCheckInterval === 0}>
-      <legend class="policy-legend readout-label">{m.lore_library_policy_legend()}</legend>
-
-      {#each policyGroups as group}
-        <div class="setting-row">
-          <div class="setting-row-head">
-            <div class="setting-row-title">{group.title()}</div>
-            <div class="setting-row-desc">{group.desc()}</div>
-          </div>
-          <select
-            class="setting-select"
-            value={syncPreferences[group.key]}
-            on:change={(e) => setPolicy(group.key, e.currentTarget.value as BucketPolicy)}
-          >
-            <option value="silent">{m.lore_library_policy_silent()}</option>
-            <option value="ask">{m.lore_library_policy_ask()}</option>
-          </select>
-        </div>
-      {/each}
-    </fieldset>
 
     <div class="meta-row">
       <span class="meta-label readout-label">{m.lore_library_last_checked()}</span>
@@ -530,33 +463,6 @@
   }
   .setting-select:disabled {
     cursor: default;
-  }
-
-  .policy-group {
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-md);
-    padding: 0.4rem 0.6rem 0.6rem;
-    margin: 0;
-    width: 100%;
-    box-sizing: border-box;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 0.1rem;
-    transition: opacity var(--transition-fast);
-  }
-  .policy-group:disabled {
-    opacity: 0.45;
-  }
-  .policy-group .setting-row + .setting-row {
-    border-top: 1px solid var(--border-subtle);
-  }
-
-  /* Sized to its text: WebKit stretches a flex fieldset's legend to the
-     full width, cutting the top border away up to the far corner. */
-  .policy-legend {
-    width: fit-content;
-    padding: 0 0.3rem;
   }
 
   /* Not the bracket links, which are app.css's .btn-link. :where keeps

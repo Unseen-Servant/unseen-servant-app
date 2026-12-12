@@ -28,7 +28,6 @@
   export let dataDir: string = '';
   export let lastSyncTime: Date | null = null;
   export let onSelectFolder: () => void = () => {};
-  export let onDeselectFolder: () => void = () => {};
   export let onReindexAll: () => void = () => {};
   export let onDeleteIndex: () => void = () => {};
   export let onSyncPreferencesChange: (partial: Partial<SyncPreferences>) => void = () => {};
@@ -104,7 +103,6 @@
         {dataDir}
         {lastSyncTime}
         {onSelectFolder}
-        {onDeselectFolder}
         {onReindexAll}
         {onDeleteIndex}
         {onSyncPreferencesChange}

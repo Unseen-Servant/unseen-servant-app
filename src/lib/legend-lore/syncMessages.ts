@@ -88,12 +88,10 @@ export function reindexSummary(r: SyncResult): JobSummary {
   return withFailures(done, r.errors, m.lore_sync_nothing_to_reindex());
 }
 
-// The standing prompt before a sync: "2 moved, 1 missing on disk, 3 to add".
+// The standing prompt before a sync: "3 to add, 1 to remove".
 // Empty when there is nothing to ask about.
 export function syncPromptMessage(c: PromptCounts): string {
   const parts: string[] = [];
-  if (c.moved > 0) parts.push(m.lore_sync_prompt_moved({ count: c.moved }));
-  if (c.missing > 0) parts.push(m.lore_sync_prompt_missing({ count: c.missing }));
   if (c.add > 0) parts.push(m.lore_sync_prompt_add({ count: c.add }));
   if (c.remove > 0) parts.push(m.lore_sync_prompt_remove({ count: c.remove }));
   if (c.update > 0) parts.push(m.lore_sync_prompt_update({ count: c.update }));

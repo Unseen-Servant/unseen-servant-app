@@ -694,6 +694,10 @@ def load_search_settings(data_dir: Path) -> SearchSettings:
         raw = json.loads(path.read_text())
         if raw.get("version", 1) < 2:
             raw.pop("hybrid", None)
+        # Variant expansion failed its eval gate, and its switch left
+        # Settings on 2026-12-09: one turned on before can't be turned off,
+        # so it isn't read back. A request may still ask for it (the evals).
+        raw.pop("variant_expansion", None)
         known = {k: raw[k] for k in SearchSettings.model_fields if k in raw}
         return SearchSettings(**known)
     except Exception as e:
